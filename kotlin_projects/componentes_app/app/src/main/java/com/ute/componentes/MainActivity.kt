@@ -14,13 +14,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
+                ConteoConBoton()
+                //EjercicioBasicoTextFieldConteo()
+                //EjercicioDescuento()
+                // EjercicioBasicoTextField()
+                //EjercicioTrapecio()
                 // ◀ CAMBIA AQUÍ para probar cada paso:
                 // Paso01_TextFieldScreen()
                 // Paso02_CardScreen()
                 // Paso03_LazyColumnScreen()
                 // Paso04_ScaffoldScreen()
                 // Paso05_NavBarScreen()
-                Paso06_DialogosScreen()   // ← paso activo
+                // Paso06_DialogosScreen()   // ← paso activo
             }
         }
     }
