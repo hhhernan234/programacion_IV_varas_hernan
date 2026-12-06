@@ -72,7 +72,7 @@ fun Paso01_ViewModelScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(productos, key = { it.id }) { producto ->
-                TarjetaProductoSimpleCalderon(producto = producto)
+                TarjetaProductoSimpleVaras(producto = producto)
             }
         }
     }

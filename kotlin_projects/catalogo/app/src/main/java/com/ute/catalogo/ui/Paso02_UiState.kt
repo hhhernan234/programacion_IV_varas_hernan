@@ -15,11 +15,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ute.catalogo.viewmodel.ProductosViewModelCalderonPaso2
+import com.ute.catalogo.viewmodel.ProductosViewModelVarasPaso2
 import com.ute.catalogo.viewmodel.UiState
 
 @Composable
-fun Paso02_UiStateScreen(vm: ProductosViewModelCalderonPaso2 = viewModel()) {
+fun Paso02_UiStateScreen(vm: ProductosViewModelVarasPaso2 = viewModel()) {
     val uiState  by vm.uiState.collectAsStateWithLifecycle()
     val busqueda by vm.busqueda.collectAsStateWithLifecycle()
 
@@ -132,7 +132,7 @@ fun Paso02_UiStateScreen(vm: ProductosViewModelCalderonPaso2 = viewModel()) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(estado.data, key = { it.id }) { producto ->
-                        TarjetaProductoSimpleCalderon(producto = producto)
+                        TarjetaProductoSimpleVaras(producto = producto)
                     }
                 }
             }

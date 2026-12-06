@@ -64,7 +64,7 @@ fun ListaProductosContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(estado.data, key = { it.id }) { producto ->
-                        TarjetaProductoSimpleCalderon(
+                        TarjetaProductoSimpleVaras(
                             producto = producto,
                             // Al hacer click, navegamos al detalle con el id
                             onClick  = { onVerDetalle(producto.id) }
@@ -81,6 +81,6 @@ fun ListaProductosContent(
 @Preview(showBackground = true)
 @Composable
 fun ListaProductosContent_Preview() {
-    MaterialTheme { Paso03_NavigationScreenCalderon() }
+    MaterialTheme { Paso03_NavigationScreenVaras() }
 }
 

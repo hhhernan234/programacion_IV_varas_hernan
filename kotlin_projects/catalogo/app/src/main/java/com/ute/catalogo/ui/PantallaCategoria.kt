@@ -31,5 +31,5 @@ fun PantallaCategoria() {
 @Preview(showBackground = true)
 @Composable
 fun PantallaCategoria_Preview() {
-    MaterialTheme { Paso03_NavigationScreenCalderon() }
+    MaterialTheme { Paso03_NavigationScreenVaras() }
 }
