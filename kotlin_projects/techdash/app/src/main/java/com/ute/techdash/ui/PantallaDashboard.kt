@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ElevatedCard
@@ -52,7 +53,8 @@ fun PantallaDashboard(navController: NavController) {
         Destino("gps",      "GPS",      "Coordenadas en vivo",   Icons.Default.LocationOn),
         Destino("sensores", "Sensores", "Acelerómetro y luz",    Icons.Default.Sensors),
         Destino("hardware", "Hardware", "Dashboard unificado",   Icons.Default.Dashboard),
-        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings)
+        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings),
+        Destino("streaming", "Streaming", "Video y audio online",  Icons.Default.PlayCircle)
         // ← Checkpoint 2 añade "tareas" aquí
     )
 
