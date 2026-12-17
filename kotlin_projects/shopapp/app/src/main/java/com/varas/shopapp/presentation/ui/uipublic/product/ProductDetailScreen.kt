@@ -1,8 +1,5 @@
 package com.varas.shopapp.presentation.ui.uipublic.product
 
-// presentation/ui/uipublic/product/ProductDetailScreen.kt
-
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,9 +32,9 @@ import javax.inject.Inject
 // ── ViewModel de detalle ──────────────────────────────────────
 
 sealed interface ProductDetailUiState {
-    data object Loading                     : ProductDetailUiState
+    data object Loading                       : ProductDetailUiState
     data class  Success(val product: Product) : ProductDetailUiState
-    data class  Error(val message: String)  : ProductDetailUiState
+    data class  Error(val message: String)    : ProductDetailUiState
 }
 
 @HiltViewModel
@@ -60,13 +57,12 @@ class ProductDetailViewModel @Inject constructor(
 
 // ── Screen ────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
-    productId:   Int,
-    onBack:      () -> Unit,
+    productId:     Int,
+    onBack:        () -> Unit,
     cartViewModel: CartViewModel,
-    viewModel:   ProductDetailViewModel = hiltViewModel(),
+    viewModel:     ProductDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -83,7 +79,6 @@ fun ProductDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProductDetailContent(
     product:       Product,
@@ -101,7 +96,7 @@ private fun ProductDetailContent(
             .background(Background)
             .verticalScroll(rememberScrollState()),
     ) {
-        // ── Imagen con TopBar flotante ─────────────────────────
+        // ── Imagen con botón volver flotante ──────────────────
         Box(modifier = Modifier.fillMaxWidth().height(320.dp)) {
             if (product.imageUrl != null) {
                 AsyncImage(
@@ -117,7 +112,6 @@ private fun ProductDetailContent(
                 ) { Text("📦", fontSize = 72.sp) }
             }
 
-            // Sin stock banner
             if (!product.inStock) {
                 Box(
                     modifier         = Modifier
@@ -136,7 +130,6 @@ private fun ProductDetailContent(
                 }
             }
 
-            // Botón volver
             IconButton(
                 onClick  = onBack,
                 modifier = Modifier
@@ -151,18 +144,16 @@ private fun ProductDetailContent(
         // ── Info ──────────────────────────────────────────────
         Column(modifier = Modifier.padding(24.dp)) {
 
-            // Categoría
             product.categoryName?.let {
                 Text(
-                    text       = it.uppercase(),
-                    style      = MaterialTheme.typography.labelSmall,
-                    color      = Accent,
+                    text          = it.uppercase(),
+                    style         = MaterialTheme.typography.labelSmall,
+                    color         = Accent,
                     letterSpacing = 1.sp,
                 )
                 Spacer(Modifier.height(6.dp))
             }
 
-            // Nombre
             Text(
                 text       = product.name,
                 style      = MaterialTheme.typography.headlineLarge,
@@ -171,7 +162,6 @@ private fun ProductDetailContent(
             )
             Spacer(Modifier.height(12.dp))
 
-            // Precios
             Text(
                 text       = "$${"%.2f".format(product.price)}",
                 fontSize   = 32.sp,
@@ -185,7 +175,6 @@ private fun ProductDetailContent(
             )
             Spacer(Modifier.height(16.dp))
 
-            // Stock
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -198,14 +187,13 @@ private fun ProductDetailContent(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text  = if (product.inStock) "${product.stock} unidades disponibles"
-                    else "Producto agotado",
+                            else "Producto agotado",
                     color = if (product.inStock) TextSecondary else Error,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             Spacer(Modifier.height(16.dp))
 
-            // Descripción
             if (product.description.isNotBlank()) {
                 HorizontalDivider(color = Border, thickness = 0.5.dp)
                 Spacer(Modifier.height(16.dp))
@@ -217,14 +205,13 @@ private fun ProductDetailContent(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // Selector de cantidad
             if (product.inStock) {
                 HorizontalDivider(color = Border, thickness = 0.5.dp)
                 Spacer(Modifier.height(16.dp))
 
                 Row(
-                    modifier          = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier              = Modifier.fillMaxWidth(),
+                    verticalAlignment     = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
@@ -235,8 +222,8 @@ private fun ProductDetailContent(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
-                            onClick  = { if (quantity > 1) quantity-- },
-                            enabled  = quantity > 1,
+                            onClick = { if (quantity > 1) quantity-- },
+                            enabled = quantity > 1,
                         ) {
                             Icon(
                                 Icons.Default.Remove,
@@ -264,11 +251,10 @@ private fun ProductDetailContent(
                     }
                 }
 
-                // Subtotal
                 Spacer(Modifier.height(12.dp))
                 Surface(
-                    color  = Surface2,
-                    shape  = MaterialTheme.shapes.medium,
+                    color    = Surface2,
+                    shape    = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -287,7 +273,6 @@ private fun ProductDetailContent(
                 }
                 Spacer(Modifier.height(20.dp))
 
-                // Botón añadir al carrito
                 Button(
                     onClick = {
                         cartViewModel.addItem(product, quantity)
@@ -317,7 +302,7 @@ private fun ProductDetailContent(
                     )
                 }
 
-                // Resetear el estado "añadido"
+                // Resetear el estado "añadido" tras 2 segundos
                 LaunchedEffect(added) {
                     if (added) {
                         kotlinx.coroutines.delay(2_000)

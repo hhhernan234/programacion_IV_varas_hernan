@@ -1,8 +1,5 @@
 package com.varas.shopapp.presentation.ui.uipublic.cart
 
-// presentation/ui/uipublic/cart/CartBottomSheet.kt
-
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,10 +16,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.higuera.shopapp.presentation.viewmodel.CartItem
-import com.higuera.shopapp.presentation.viewmodel.CartViewModel
-import com.higuera.shopapp.presentation.viewmodel.CheckoutState
-import com.higuera.shopapp.theme.*
+import com.varas.shopapp.presentation.viewmodel.CartItem
+import com.varas.shopapp.presentation.viewmodel.CartViewModel
+import com.varas.shopapp.presentation.viewmodel.CheckoutState
+import com.varas.shopapp.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +35,6 @@ fun CartBottomSheet(
     val totalWithTax  by cartViewModel.totalWithTax.collectAsState()
     val checkoutState by cartViewModel.checkoutState.collectAsState()
 
-    // Navegar al éxito cuando el checkout termina
     LaunchedEffect(checkoutState) {
         if (checkoutState is CheckoutState.Success) {
             onOrderSuccess((checkoutState as CheckoutState.Success).orderId)
@@ -51,7 +47,7 @@ fun CartBottomSheet(
         containerColor   = Surface,
         dragHandle       = {
             Box(
-                modifier         = Modifier
+                modifier = Modifier
                     .padding(vertical = 12.dp)
                     .size(40.dp, 4.dp)
                     .background(Border, RoundedCornerShape(2.dp)),
@@ -80,8 +76,9 @@ fun CartBottomSheet(
                         color      = TextPrimary,
                     )
                     if (items.isNotEmpty()) {
+                        val count = items.sumOf { it.quantity }
                         Text(
-                            text  = "${items.sumOf { it.quantity }} producto${if (items.sumOf { it.quantity } != 1) "s" else ""}",
+                            text  = "$count producto${if (count != 1) "s" else ""}",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary,
                         )
@@ -124,18 +121,18 @@ fun CartBottomSheet(
             // ── Lista de ítems ────────────────────────────────
             if (items.isNotEmpty()) {
                 LazyColumn(
-                    modifier          = Modifier
+                    modifier            = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 320.dp),
-                    contentPadding    = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding      = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(items, key = { it.product.id }) { item ->
                         CartItemRow(
-                            item          = item,
-                            onIncrease    = { cartViewModel.updateQuantity(item.product.id, item.quantity + 1) },
-                            onDecrease    = { cartViewModel.updateQuantity(item.product.id, item.quantity - 1) },
-                            onRemove      = { cartViewModel.removeItem(item.product.id) },
+                            item       = item,
+                            onIncrease = { cartViewModel.updateQuantity(item.product.id, item.quantity + 1) },
+                            onDecrease = { cartViewModel.updateQuantity(item.product.id, item.quantity - 1) },
+                            onRemove   = { cartViewModel.removeItem(item.product.id) },
                         )
                     }
                 }
@@ -153,7 +150,6 @@ fun CartBottomSheet(
                     TotalRow("Total", "$${"%.2f".format(totalWithTax)}", true)
                 }
 
-                // Error de checkout
                 if (checkoutState is CheckoutState.Error) {
                     Surface(
                         color    = Error.copy(alpha = 0.1f),
@@ -172,7 +168,6 @@ fun CartBottomSheet(
                     Spacer(Modifier.height(8.dp))
                 }
 
-                // Auth notice
                 if (!isAuthenticated) {
                     Surface(
                         color    = Accent.copy(alpha = 0.08f),
@@ -191,7 +186,6 @@ fun CartBottomSheet(
                     Spacer(Modifier.height(12.dp))
                 }
 
-                // Botón checkout
                 val isLoading = checkoutState is CheckoutState.Loading
                 Button(
                     onClick = {
@@ -201,8 +195,8 @@ fun CartBottomSheet(
                     enabled  = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
-                        .padding(horizontal = 24.dp),
+                        .padding(horizontal = 24.dp)
+                        .height(52.dp),
                     colors   = ButtonDefaults.buttonColors(
                         containerColor         = Accent,
                         contentColor           = AccentOnDark,
@@ -240,15 +234,14 @@ private fun CartItemRow(
     onRemove:   () -> Unit,
 ) {
     Surface(
-        color  = Surface2,
-        shape  = MaterialTheme.shapes.medium,
+        color    = Surface2,
+        shape    = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier          = Modifier.padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Imagen
             Box(
                 modifier         = Modifier
                     .size(58.dp)
@@ -269,14 +262,13 @@ private fun CartItemRow(
 
             Spacer(Modifier.width(12.dp))
 
-            // Info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text     = item.product.name,
-                    style    = MaterialTheme.typography.bodyMedium,
+                    text       = item.product.name,
+                    style      = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color    = TextPrimary,
-                    maxLines = 2,
+                    color      = TextPrimary,
+                    maxLines   = 2,
                 )
                 Text(
                     text  = "$${"%.2f".format(item.product.price)} / ud.",
@@ -287,7 +279,6 @@ private fun CartItemRow(
 
             Spacer(Modifier.width(8.dp))
 
-            // Controles de cantidad
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDecrease, modifier = Modifier.size(28.dp)) {

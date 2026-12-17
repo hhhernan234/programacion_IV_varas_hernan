@@ -1,10 +1,8 @@
-// presentation/viewmodel/CartViewModel.kt — añadir checkout
-package com.higuera.shopapp.presentation.viewmodel
+package com.varas.shopapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.varas.shopapp.domain.model.Product
-import com.varas.shopapp.domain.repository.AuthRepository
 import com.varas.shopapp.domain.repository.OrderRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -17,10 +15,10 @@ data class CartItem(
 )
 
 sealed interface CheckoutState {
-    data object Idle                          : CheckoutState
-    data object Loading                       : CheckoutState
-    data class  Success(val orderId: Int)     : CheckoutState
-    data class  Error(val message: String)   : CheckoutState
+    data object Idle                        : CheckoutState
+    data object Loading                     : CheckoutState
+    data class  Success(val orderId: Int)   : CheckoutState
+    data class  Error(val message: String)  : CheckoutState
 }
 
 @HiltViewModel
@@ -28,7 +26,7 @@ class CartViewModel @Inject constructor(
     private val orderRepository: OrderRepository,
 ) : ViewModel() {
 
-    private val _items         = MutableStateFlow<List<CartItem>>(emptyList())
+    private val _items = MutableStateFlow<List<CartItem>>(emptyList())
     val items: StateFlow<List<CartItem>> = _items.asStateFlow()
 
     val totalItems: StateFlow<Int> = _items
