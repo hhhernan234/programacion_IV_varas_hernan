@@ -1,9 +1,7 @@
 package com.varas.shopapp.di
 
-import com.varas.shopapp.data.repository.AuthRepositoryImpl
-import com.varas.shopapp.data.repository.CategoryRepositoryImpl
-import com.varas.shopapp.domain.repository.AuthRepository
-import com.varas.shopapp.domain.repository.CategoryRepository
+import com.varas.shopapp.data.repository.*
+import com.varas.shopapp.domain.repository.*
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,4 +17,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds @Singleton
+    abstract fun bindProductRepository(impl: ProductRepositoryImpl): ProductRepository
 }
