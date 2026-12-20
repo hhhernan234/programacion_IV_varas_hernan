@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escudo dorado (placa policial) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#D4A843"
+        android:pathData="M54,24 L78,32 L78,54 C78,68 68,78 54,84 C40,78 30,68 30,54 L30,32 Z" />
+    <path
+        android:fillColor="#0A0A0F"
+        android:pathData="M54,32 L70,37.5 L70,54 C70,63.5 63.5,71 54,75.5 C44.5,71 38,63.5 38,54 L38,37.5 Z" />
+    <path
+        android:fillColor="#D4A843"
+        android:pathData="M54,40 L57.5,50 L68,50 L59.5,56 L62.7,66 L54,60 L45.3,66 L48.5,56 L40,50 L50.5,50 Z" />
+</vector>
