@@ -20,5 +20,5 @@ Proyecto Android (Kotlin + Jetpack Compose + Hilt + Retrofit). Autor: **Hernán 
 - [x] **M1** Gradle + Version Catalog, design system Material 3, modelos de dominio, Application con Hilt
 - [x] **M2** DataStore, DTOs, ApiError, APIs Retrofit, interceptores JWT, módulos Hilt, CategoryRepository
 - [x] **M3** AuthRepository, AuthViewModel, Login/Registro, componentes reutilizables
-- [ ] **M4** NavGraph con guards, BottomNavBar, Home y Catálogo con filtros y paginación
+- [x] **M4** NavGraph con guards, BottomNavBar, Home y Catálogo con filtros y paginación
 - [ ] **M5** Detalle de expediente, solicitud (BottomSheet) con IVA, checkout de 3 pasos
