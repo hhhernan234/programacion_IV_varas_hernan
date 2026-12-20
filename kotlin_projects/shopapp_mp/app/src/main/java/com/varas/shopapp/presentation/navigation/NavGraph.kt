@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,8 +19,10 @@ import com.varas.shopapp.presentation.components.AboutCard
 import com.varas.shopapp.presentation.components.LoadingScreen
 import com.varas.shopapp.presentation.ui.auth.LoginScreen
 import com.varas.shopapp.presentation.ui.auth.RegisterScreen
+import com.varas.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.varas.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.varas.shopapp.presentation.ui.uipublic.home.HomeScreen
+import com.varas.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.varas.shopapp.presentation.viewmodel.AuthViewModel
 import com.varas.shopapp.presentation.viewmodel.CartViewModel
 import com.varas.shopapp.theme.Surface
@@ -56,6 +55,10 @@ private fun NavGraphContent(
     val isStaff         by authViewModel.isStaff.collectAsState()
     val cartCount       by cartViewModel.totalItems.collectAsState()
 
+    var showCart by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
+
     // startDestination se fija UNA SOLA VEZ según el estado inicial de la sesión.
     val startDestination = remember {
         when {
@@ -65,11 +68,21 @@ private fun NavGraphContent(
         }
     }
 
+    // Si la sesión se cierra, volver a Login.
     LaunchedEffect(isAuthenticated) {
         if (!isAuthenticated) {
+            showCart = false
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
+        }
+    }
+
+    // Mensaje cuando el pedido se confirma
+    LaunchedEffect(confirmedOrderId) {
+        confirmedOrderId?.let {
+            snackbarHostState.showSnackbar("✅ Solicitud #$it registrada")
+            confirmedOrderId = null
         }
     }
 
@@ -85,16 +98,34 @@ private fun NavGraphContent(
 
     Scaffold(
         containerColor = Surface,
+        snackbarHost   = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 BottomNavBar(
                     navController = navController,
                     cartCount     = cartCount,
-                    onCartClick   = { navController.navigate(Screen.Cart.route) },
+                    onCartClick   = { showCart = true },   // abre el sheet, ya no navega
                 )
             }
         },
     ) { innerPadding ->
+
+        // ── Carrito como BottomSheet ──────────────────────────
+        if (showCart) {
+            CartBottomSheet(
+                cartViewModel   = cartViewModel,
+                isAuthenticated = isAuthenticated,
+                onDismiss       = { showCart = false },
+                onLoginRequired = {
+                    showCart = false
+                    navController.navigate(Screen.Login.route)
+                },
+                onOrderSuccess  = { orderId ->
+                    confirmedOrderId = orderId
+                    showCart         = false
+                },
+            )
+        }
 
         NavHost(
             navController    = navController,
@@ -102,6 +133,7 @@ private fun NavGraphContent(
             modifier         = Modifier.padding(innerPadding),
         ) {
 
+            // ── LOGIN ───────────────────────────────
             composable(Screen.Login.route) {
                 LoginScreen(
                     onLoginSuccess = { staff ->
@@ -115,6 +147,7 @@ private fun NavGraphContent(
                 )
             }
 
+            // ── REGISTER ────────────────────────────
             composable(Screen.Register.route) {
                 RegisterScreen(
                     onRegisterSuccess = { staff ->
@@ -128,6 +161,7 @@ private fun NavGraphContent(
                 )
             }
 
+            // ── HOME ───────────────────────────────
             composable(Screen.Home.route) {
                 HomeScreen(
                     onProductClick = { id -> navController.navigate("product/$id") },
@@ -135,47 +169,74 @@ private fun NavGraphContent(
                 )
             }
 
+            // ── CATALOGO ───────────────────────────
             composable(Screen.Catalog.route) {
                 CatalogScreen(
                     onProductClick = { id -> navController.navigate("product/$id") },
                 )
             }
 
+            // ── DETALLE PRODUCTO ───────────────────
             composable(
                 route     = "product/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) {
-                LoadingScreen("Detalle de producto — M5")
-            }
-
-            composable(Screen.Cart.route) {
-                ScreenWithLogout(
-                    title    = "Solicitud — M5",
-                    onLogout = { authViewModel.logout() },
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                ProductDetailScreen(
+                    productId     = id,
+                    onBack        = { navController.popBackStack() },
+                    cartViewModel = cartViewModel,
                 )
             }
 
+            // ── PEDIDOS (requiere login) ───────────
             composable(Screen.Orders.route) {
-                ScreenWithLogout(
-                    title    = "Mis trámites — M6",
-                    onLogout = { authViewModel.logout() },
-                )
-            }
-
-            composable(Screen.Profile.route) {
-                ScreenWithLogout(
-                    title    = "Mi perfil — M6",
-                    onLogout = { authViewModel.logout() },
-                ) {
-                    AboutCard()
+                if (!isAuthenticated) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Home.route)
+                        }
+                    }
+                } else {
+                    ScreenWithLogout(
+                        title    = "Mis trámites — M6",
+                        onLogout = { authViewModel.logout() },
+                    )
                 }
             }
 
+            // ── PERFIL (requiere login) ────────────
+            composable(Screen.Profile.route) {
+                if (!isAuthenticated) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Home.route)
+                        }
+                    }
+                } else {
+                    ScreenWithLogout(
+                        title    = "Mi perfil — M6",
+                        onLogout = { authViewModel.logout() },
+                    ) {
+                        AboutCard()
+                    }
+                }
+            }
+
+            // ── ADMIN (requiere staff) ─────────────
             composable(Screen.AdminDashboard.route) {
-                ScreenWithLogout(
-                    title    = "Panel de jefatura — M7",
-                    onLogout = { authViewModel.logout() },
-                )
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(0)
+                        }
+                    }
+                } else {
+                    ScreenWithLogout(
+                        title    = "Panel de jefatura — M7",
+                        onLogout = { authViewModel.logout() },
+                    )
+                }
             }
         }
     }
