@@ -19,6 +19,9 @@ import com.varas.shopapp.presentation.components.LoadingScreen
 import com.varas.shopapp.presentation.ui.auth.LoginScreen
 import com.varas.shopapp.presentation.ui.auth.RegisterScreen
 import com.varas.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
+import com.varas.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.varas.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.varas.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.varas.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.varas.shopapp.presentation.ui.uipublic.home.HomeScreen
 import com.varas.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
@@ -197,11 +200,22 @@ private fun NavGraphContent(
                         }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title    = "Mis pedidos — M6",
-                        onLogout = { authViewModel.logout() },
+                    OrdersScreen(
+                        onOrderClick = { id -> navController.navigate("orders/$id") },
                     )
                 }
+            }
+
+            // ── DETALLE DE PEDIDO ──────────────────
+            composable(
+                route     = Screen.OrderDetail().route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                OrderDetailScreen(
+                    orderId = id,
+                    onBack  = { navController.popBackStack() },
+                )
             }
 
             // ── PERFIL (requiere login) ────────────
@@ -213,12 +227,12 @@ private fun NavGraphContent(
                         }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title    = "Mi perfil — M6",
-                        onLogout = { authViewModel.logout() },
-                    ) {
-                        LoadingScreen("Mi perfil — M6")
-                    }
+                    ProfileScreen(
+                        authViewModel = authViewModel,
+                        // La navegación a Login la hace el LaunchedEffect(isAuthenticated)
+                        // en cuanto logout() limpia la sesión.
+                        onLogout      = {},
+                    )
                 }
             }
 
