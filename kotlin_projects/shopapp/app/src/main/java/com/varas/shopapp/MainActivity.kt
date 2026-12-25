@@ -12,12 +12,17 @@ import com.varas.shopapp.presentation.navigation.NavGraph
 import com.varas.shopapp.presentation.viewmodel.AuthViewModel
 import com.varas.shopapp.theme.ShopAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.activity.SystemBarStyle
+import android.graphics.Color as AndroidColor
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+        )
         setContent {
             ShopAppTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
